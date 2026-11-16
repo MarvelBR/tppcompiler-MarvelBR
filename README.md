@@ -36,23 +36,6 @@ tppcompiler-code-start/
 │   │   └── automatalib_lexer/              # Estratégias com automata-lib
 │   │       ├── automatalib_lexer.py        # Versão pura com AFDs formais e Maximal Munch
 │   │       └── automatalibman_lexer.py     # Versão híbrida com herança de ManualDFALexer
-<<<<<<< HEAD
-│   ├── tppparser/                          # Módulos de análise sintática
-│   │   └── ParserMessages.properties       # Mensagens de erro sintáticas
-│   ├── tppsema/                            # Análise semântica (em desenvolvimento)
-│   │   └── SemaErrorMessages.properties    # Mensagens de erro semânticos
-│   └── tppcodegen/                         # Geração de código (em desenvolvimento)
-│   │   └── CodeGenErrorMessages.properties # Mensagens de erro Geração de Código
-├── tests/                                  # Suíte de testes e benchmarks
-│   ├── conftest.py                         # Configuração e hook --lexer do Pytest
-│   ├── tpplex_test.py                      # Testes funcionais da fase léxica (42 testes)
-│   ├── test_perf_large_tokens.py           # Testes de performance e integridade léxica
-│   ├── benchmark_lexers.py                 # Script CLI de benchmark e profiling comparativo
-│   └── lex-tests/                          # Casos de teste (.tpp) e saídas de referência (.lex.out)
-└── requirements.txt                        # Dependências do projeto
-```
-
-=======
 │   └── tppparser/                          # Módulos de análise sintática
 │       ├── __init__.py                     # Factory get_parser e exportações
 │       ├── base.py                         # Classe base abstrata (BaseParser)
@@ -83,7 +66,6 @@ tppcompiler-code-start/
 
 As análises semântica (`src/tppsema/`) e de geração de código (`src/tppcodegen/`), com seus testes, serão adicionadas nas próximas fases.
 
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
 ## Instalação dos Requisitos
 
 Recomenda-se utilizar um ambiente virtual `Python` com a versão 3.10 ou superior.
@@ -148,7 +130,27 @@ options:
 | `--sema`, `--semantic` | Opção | `default` | Estratégia de análise semântica. |
 | `--gencode`, `--codegen` | Opção | `llvm` | Estratégia de geração de código intermediário/final (ex.: `llvm`, gera `LLVM-IR`). |
 | `-k` | Flag | `False` | Imprime apenas as **chaves dos erros** (ex.: `ERR-GLOB-USE`, `ERR-LEX-INV-CHAR`) em vez das mensagens completas formatadas. Útil para testes automatizados. Chaves de erros são semelhantes a _tokens_. |
+| `-t`, `--tree` | Flag | `False` | Gera a árvore sintática (`.ast.dot`, `.unique.ast.dot`, `.unique.ast.png` e `.ascii_tree.txt`) ao lado do arquivo `.tpp`. A imagem PNG exige o Graphviz (`dot`) instalado. |
+| `--debug-parser` | Flag | `False` | Ativa o debug do `LALR` do `PLY`: gera o arquivo `parser.out` (estados e tabelas) e mostra no `stderr` os conflitos `shift/reduce` e `reduce/reduce`. |
 | `-h`, `--help` | Flag | - | Exibe o menu de ajuda com todas as opções disponíveis. |
+
+### Executar o Analisador Sintático
+
+Pré-requisitos: `pip install -r requirements.txt` e, para gerar a imagem da árvore, o Graphviz (`dot`).
+
+```bash
+# Análise sintática (executa também a léxica) e geração da árvore
+python src/tpp_compiler.py --parser yacc -t programa.tpp
+
+# Somente as chaves de erro (modo usado pelos testes automatizados)
+python src/tpp_compiler.py --parser yacc -k -t programa.tpp
+
+# Conflitos shift/reduce e reduce/reduce do LALR (gera parser.out)
+python src/tpp_compiler.py --parser yacc --debug-parser programa.tpp
+
+# Testes sintáticos
+pytest -v tests/tppparser_test.py
+```
 
 ### Exemplos de Uso
 
@@ -319,11 +321,7 @@ tests/tpplex_test.py::test_execute[ply--k-lex-test-021.tpp] PASSED              
 tests/tpplex_test.py::test_execute[ply--k-lex-test-022.tpp] PASSED                       [ 59%]
 tests/tpplex_test.py::test_execute[ply--k-lex-test-023.tpp] PASSED                       [ 61%]
 tests/tpplex_test.py::test_execute[ply--k-lex-test-024.tpp] PASSED                       [ 64%]
-<<<<<<< HEAD
-tests/tpplex_test.py::test_execute[ply--k-lex-test-025.tpp] PASSED                       [ 66%]
-=======
 tests/tpplex_test.py::test_execute[ply--k-lex-test-025.tpp] P~fabiom/comp/12ActionGoto.pdfASSED                       [ 66%]
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
 tests/tpplex_test.py::test_execute[ply--k-lex-test-026.tpp] PASSED                       [ 69%]
 tests/tpplex_test.py::test_execute[ply--k-lex-test-027.tpp] PASSED                       [ 71%]
 tests/tpplex_test.py::test_execute[ply--k-lex-test-028.tpp] PASSED                       [ 73%]

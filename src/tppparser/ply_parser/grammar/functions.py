@@ -2,6 +2,7 @@
 functions.py - Regras de declaração de funções: tipos de retorno, cabeçalho e parâmetros.
 """
 
+from src.tppparser.ply_parser import estado
 from src.tppparser.mytree import MyNode
 
 
@@ -12,9 +13,10 @@ def p_declaracao_funcao(p):
     """
     pai = MyNode(name='declaracao_funcao', type='DECLARACAO_FUNCAO')
     p[0] = pai
-    p[1].parent = pai
+    if p[1] is not None:
+        p[1].parent = pai
 
-    if len(p) == 3:
+    if len(p) == 3 and p[2] is not None:
         p[2].parent = pai
 
 
@@ -84,26 +86,41 @@ def p_cabecalho(p):
 
 def p_cabecalho_error(p):
     """cabecalho : ID ABRE_PARENTESE error FECHA_PARENTESE NEWLINE bloco FIM
-                | ID ABRE_PARENTESE lista_parametros FECHA_PARENTESE NEWLINE error FIM
                 | error ABRE_PARENTESE lista_parametros FECHA_PARENTESE NEWLINE bloco FIM
     """
+    # Não usar "NEWLINE error FIM": engoliria erros do corpo (ex.: a + * b).
+    node = estado.report_error('ERR-SYN-CABECALHO', p)
+    p.parser.errok()
+    p[0] = node
 
 
 def p_lista_parametros(p):
-    """lista_parametros : lista_parametros VIRGULA parametro
-                    | parametro
+    """lista_parametros : lista_parametros_nao_vazia
                     | vazio
     """
+    if p.slice[1].type == 'vazio':
+        pai = MyNode(name='lista_parametros', type='LISTA_PARAMETROS')
+        p[0] = pai
+        p[1].parent = pai
+    else:
+        p[0] = p[1]
 
+
+def p_lista_parametros_nao_vazia(p):
+    """lista_parametros_nao_vazia : lista_parametros_nao_vazia VIRGULA parametro
+                    | parametro
+    """
     pai = MyNode(name='lista_parametros', type='LISTA_PARAMETROS')
     p[0] = pai
-    p[1].parent = pai
+    if p[1] is not None:
+        p[1].parent = pai
 
     if len(p) > 2:
         filho2 = MyNode(name='virgula', type='VIRGULA', parent=pai)
         filho_sym2 = MyNode(name=',', type='SIMBOLO', parent=filho2)
         p[2] = filho2
-        p[3].parent = pai
+        if p[3] is not None:
+            p[3].parent = pai
 
 
 def p_parametro(p):
@@ -113,7 +130,8 @@ def p_parametro(p):
 
     pai = MyNode(name='parametro', type='PARAMETRO')
     p[0] = pai
-    p[1].parent = pai
+    if p[1] is not None:
+        p[1].parent = pai
 
     if p[2] == ':':
         filho2 = MyNode(name='DOIS_PONTOS', type='DOIS_PONTOS', parent=pai)
@@ -134,7 +152,12 @@ def p_parametro(p):
 
 def p_parametro_error(p):
     """parametro : tipo error ID
-                | error ID
+                | ID DOIS_PONTOS ID
                 | parametro error FECHA_COLCHETE
                 | parametro ABRE_COLCHETE error
     """
+    # "int: valor" (ID no lugar do tipo) → ERR-SYN-PARAMETRO (syn-test-010).
+    # "a: inteiro" (ordem invertida) não casa aqui e sobe para cabecalho_error (011).
+    node = estado.report_error('ERR-SYN-PARAMETRO', p)
+    p.parser.errok()
+    p[0] = node

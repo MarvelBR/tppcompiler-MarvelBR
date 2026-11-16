@@ -198,18 +198,17 @@ def p_indice(p):
 def p_indice_error(p):
     """indice : ABRE_COLCHETE error FECHA_COLCHETE
                 | indice ABRE_COLCHETE error FECHA_COLCHETE
+                | ABRE_COLCHETE FECHA_COLCHETE
+                | indice ABRE_COLCHETE FECHA_COLCHETE
     """
-
-    # print("Erro na definicao do indice. Expressao ou indice.")
-    print(estado.error_handler.newError(estado.check_key, 'ERR-SYN-INDICE'))
-
-    # print("Erro:p[0]:{p0}, p[1]:{p1}, p[2]:{p2}, p[3]:{p3}".format(p0=p[0], p1=p[1], p2=p[2], p3=p[3]))
-    error_line = p.lineno(2)
-    father = MyNode(name='ERR-SYN-INDICE::{}'.format(error_line), type='ERROR')
+    # [] vazio (sem expressao) é erro sintático; produção explícita evita
+    # ERR-SYN-EOF-INESPERADO extra do p_error antes da recuperação.
+    error_line = p.lineno(1)
     logging.error(
         "Syntax error parsing index rule at line {}".format(error_line))
+    node = estado.report_error('ERR-SYN-INDICE', p)
     p.parser.errok()
-    p[0] = father
+    p[0] = node
 
 
 # Sub-árvore:

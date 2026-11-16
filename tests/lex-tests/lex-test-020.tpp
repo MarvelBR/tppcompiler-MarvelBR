@@ -26,11 +26,7 @@ insert_sort()
   até i <= tam
 fim
 
-<<<<<<< HEAD
-{ implementação da funcao para imprimir o vetor }
-=======
 {* implementação da funcao para imprimir o vetor *}
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
 printArray()
   inteiro: p
     p := 0
@@ -41,11 +37,7 @@ fim
 
 inteiro principal()
 
-<<<<<<< HEAD
-  { preenche o vetor }
-=======
   {* preenche o vetor *}
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
   inteiro: z
 	z := 0
 	repita 
@@ -53,17 +45,10 @@ inteiro principal()
 		z := z + 1
 	até z < tam
 
-<<<<<<< HEAD
-  { chama a funcao insertion sort }
-  insert_sort()
-
-  { chama a funcao para imprimir }
-=======
   {* chama a funcao insertion sort *}
   insert_sort()
 
   {* chama a funcao para imprimir *}
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
   printArray()
 
   retorna(0)

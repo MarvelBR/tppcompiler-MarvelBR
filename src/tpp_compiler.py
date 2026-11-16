@@ -25,8 +25,6 @@ log = logging.getLogger()
 syntax_tree = None
 reduced_syntax_tree = None
 
-<<<<<<< HEAD
-=======
 # Etapas do compilador, em ordem. A última etapa passada na linha de comando
 # define até onde a compilação vai; as anteriores executam com a estratégia
 # passada ou, se omitida, com a estratégia padrão.
@@ -56,7 +54,6 @@ def tratador_de_erros(etapa):
     return MyError('GlobalErrors'), 'ERR-GLOB'
 
 
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
 # Adaptação para imprimir a chave ao invés da mensagem.
 class ArgumentParser(argparse.ArgumentParser):
     def parse_args(self, args=None, namespace=None):
@@ -66,13 +63,8 @@ class ArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         current_args = getattr(self, '_current_args', sys.argv[1:])
         if "-k" in current_args:
-<<<<<<< HEAD
-            ge = MyError('GlobalErrors')
-            print(ge.newError(True, 'ERR-GLOB-USE'))
-=======
             err_handler, prefix = tratador_de_erros(etapa_final(current_args))
             print(err_handler.newError(True, f'{prefix}-USE'))
->>>>>>> e8b26ecf6bf4503231c51f7d190b0237346adb15
             sys.exit(0)
         super().error(message)
 
@@ -87,6 +79,7 @@ def main():
     cli.add_argument("--sema", "--semantic", choices=["sema"], default=None, help="Estratégia Semântica (padrão: sema). Executa também as Análises Léxica e Sintática.")
     cli.add_argument("--gencode", "--codegen", choices=["llvm"], default=None, help="Estratégia de Geração de Código (padrão: llvm). Executa também as etapas anteriores.")
     cli.add_argument("-k", action="store_true", default=False, help="Imprimir chaves de Erro.")
+    cli.add_argument("--debug-parser", action="store_true", default=False, help="Ativa o debug do LALR: gera parser.out e mostra os conflitos shift/reduce e reduce/reduce.")
     cli.add_argument("-t", "--tree", action="store_true", default=False, help="Gerar Árvore Sintática.")
     
     args = cli.parse_args()
@@ -124,7 +117,7 @@ def main():
     # A partir da Análise Sintática, a Análise Léxica é feita sob demanda pelo
     # parser (que pede os tokens ao lexer escolhido), sem imprimir os tokens.
     log.info("[parser]: Executing Syntax Analysis (lexer: %s).", args.lexer)
-    parser = get_parser(args.parser, check_key=check_key, check_gentree=args.tree, lexer=args.lexer)
+    parser = get_parser(args.parser, check_key=check_key, check_gentree=args.tree, lexer=args.lexer, debug=args.debug_parser)
     syntax_tree = parser.parse(source_file, filename=args.fonte, check_key=check_key, check_gentree=args.tree)
     if final == "parser":
         return

@@ -224,5 +224,10 @@ tests/syn-tests/*ascii_tree.txt
 tests/syn-tests/*.syn..out
 tests/syn-tests/lex.log
 
+# Logs e tabelas geradas pelo parser
+parser.log
+parser.out
+tpp_compiler.log
+
 # Arquivos de bloqueio do LibreOffice
 .~lock.*#

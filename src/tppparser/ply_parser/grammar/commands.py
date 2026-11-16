@@ -2,6 +2,7 @@
 commands.py - Regras dos comandos (ações) do corpo das funções.
 """
 
+from src.tppparser.ply_parser import estado
 from src.tppparser.mytree import MyNode
 
 
@@ -47,7 +48,8 @@ def p_acao(p):
     """
     pai = MyNode(name='acao', type='ACAO')
     p[0] = pai
-    p[1].parent = pai
+    if p[1] is not None:
+        p[1].parent = pai
 
 
 # Sub-árvore:
@@ -102,6 +104,9 @@ def p_se_error(p):
         | SE expressao ENTAO bloco error bloco FIM
         | SE expressao ENTAO bloco SENAO bloco
     """
+    node = estado.report_error('ERR-SYN-SE', p)
+    p.parser.errok()
+    p[0] = node
 
 
 def p_repita(p):
@@ -127,6 +132,9 @@ def p_repita_error(p):
     """repita : error bloco ATE expressao
             | REPITA bloco error expressao
     """
+    node = estado.report_error('ERR-SYN-REPITA', p)
+    p.parser.errok()
+    p[0] = node
 
 
 # Sub-árvore:
@@ -180,6 +188,10 @@ def p_leia(p):
 def p_leia_error(p):
     """leia : LEIA ABRE_PARENTESE error FECHA_PARENTESE
     """
+    # Recuperável: emite ERR-SYN-LEIA e segue montando a árvore (syn-test-009).
+    node = estado.report_error('ERR-SYN-LEIA', p)
+    p.parser.errok()
+    p[0] = node
 
 
 def p_escreva(p):

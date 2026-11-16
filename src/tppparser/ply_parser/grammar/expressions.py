@@ -134,6 +134,9 @@ def p_fator(p):
 def p_fator_error(p):
     """fator : ABRE_PARENTESE error FECHA_PARENTESE
         """
+    node = estado.report_error('ERR-SYN-FATOR', p)
+    p.parser.errok()
+    p[0] = node
 
 
 # Sub-árvore:
@@ -238,33 +241,39 @@ def p_chamada_funcao(p):
 
 
 def p_lista_argumentos(p):
-    """lista_argumentos : lista_argumentos VIRGULA expressao
-                    | expressao
+    """lista_argumentos : lista_argumentos_nao_vazia
                     | vazio
+        """
+    # Evita "f(, a)": vazio não pode ser seguido de VIRGULA expressao.
+    if p.slice[1].type == 'vazio':
+        pai = MyNode(name='lista_argumentos', type='LISTA_ARGUMENTOS')
+        p[0] = pai
+        p[1].parent = pai
+    else:
+        p[0] = p[1]
+
+
+def p_lista_argumentos_nao_vazia(p):
+    """lista_argumentos_nao_vazia : lista_argumentos_nao_vazia VIRGULA expressao
+                    | expressao
         """
     pai = MyNode(name='lista_argumentos', type='LISTA_ARGUMENTOS')
     p[0] = pai
 
     if len(p) > 2:
-        p[1].parent = pai
+        if p[1] is not None:
+            p[1].parent = pai
 
         filho2 = MyNode(name='VIRGULA', type='VIRGULA', parent=pai)
         filho_sym = MyNode(name=p[2], type='SIMBOLO', parent=filho2)
         p[2] = filho2
 
-        p[3].parent = pai
+        if p[3] is not None:
+            p[3].parent = pai
     else:
-        p[1].parent = pai
+        if p[1] is not None:
+            p[1].parent = pai
 
 
-def p_lista_argumentos_error(p):
-    """lista_argumentos : error VIRGULA expressao
-        """
-    print(estado.error_handler.newError(estado.check_key, 'ERR-SYN-LISTA-ARGUMENTOS'))
-    
-    error_line = p.lineno(2)
-    father = MyNode(name='ERR-SYN-LISTA-ARGUMENTOS::{}'.format(error_line), type='ERROR')
-    logging.error(
-        "Syntax error parsing index rule at line {}".format(error_line))
-    p.parser.errok()
-    p[0] = father
+# Sem produção de erro que aceite "VIRGULA expressao" após error: isso
+# recuperaria "f(, a)" e geraria árvore. syn-test-080 espera falha total.

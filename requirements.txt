@@ -3,3 +3,5 @@ ply
 configparser
 logging
 automata-lib
+anytree
+graphviz
