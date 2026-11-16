@@ -2,7 +2,7 @@
   "tests": [
     {
       "name": "Testes para a Análise Léxica",
-      "setup": "sudo -H pip3 install pytest ply automata-lib",
+      "setup": "sudo -H pip3 install pytest ply automata-lib anytree graphviz",
       "run": "pytest -v",
       "input": "",
       "output": "",
