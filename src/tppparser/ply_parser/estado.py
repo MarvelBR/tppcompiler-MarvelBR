@@ -23,6 +23,9 @@ check_gentree = False
 # Raiz da árvore sintática, definida pela regra programa.
 root = None
 
+# Quantidade de erros sintáticos encontrados pelo parser.
+erros_sintaticos = 0
+
 # True quando uma regra p_*_error já reportou o erro.
 handled_error = False
 
@@ -72,10 +75,12 @@ def flush_generic_error():
 
 def reset_parse_state(source, ck, cg):
     """Reinicia o estado compartilhado no início de cada análise."""
-    global root, source_file, check_key, check_gentree, handled_error, pending_generic_error
+    global root, source_file, check_key, check_gentree
+    global handled_error, pending_generic_error, erros_sintaticos
     root = None
     source_file = source
     check_key = ck
     check_gentree = cg
     handled_error = False
     pending_generic_error = False
+    erros_sintaticos = 0

@@ -29,6 +29,7 @@ tokens = list(tokens) + ['NEWLINE']
 
 # Regra genérica de tratamento de erros. Se não existir um p_regra_error para tratar o erro, vem para essa geral.
 def p_error(p):
+    estado.erros_sintaticos += 1
     if p:
         # Adia a impressão: se uma p_*_error tratar o erro, report_error cancela a pendência.
         estado.pending_generic_error = True
@@ -72,7 +73,16 @@ class PLYParser(BaseParser):
                                 write_tables=False, tabmodule='tpp_parser_tab',
                                 errorlog=errorlog)
 
-    def parse(self, source_code: str, filename: str = "", check_key: bool = None, check_gentree: bool = None, **kwargs):
+    def parse(self, source_code: str, filename: str = "", check_key: bool = None, check_gentree: bool = None,
+              relatorio: bool = True, **kwargs):
+        """
+        Analisa source_code e retorna a árvore sintática.
+
+        relatorio: imprime o resumo da análise (WAR-SYN-ANA-SUCCESS, ERR-SYN-IRRECUPERAVEL...).
+        Quando a análise sintática é uma etapa intermediária (--sema, --gencode), a CLI
+        passa relatorio=False; os erros de sintaxe continuam sendo impressos.
+        Depois da análise, self.erros tem a quantidade de erros de sintaxe.
+        """
         ck = check_key if check_key is not None else self.check_key
         cg = check_gentree if check_gentree is not None else self.check_gentree
         estado.reset_parse_state(source_code, ck, cg)
@@ -86,9 +96,11 @@ class PLYParser(BaseParser):
             ast = None
 
         estado.flush_generic_error()
+        self.erros = estado.erros_sintaticos
 
         if estado.root and estado.root.children != () and cg:
-            print(estado.error_handler.newError(ck, 'WAR-SYN-GEN-SYNTAX-TREE'))
+            if relatorio:
+                print(estado.error_handler.newError(ck, 'WAR-SYN-GEN-SYNTAX-TREE'))
             if filename:
                 try:
                     UniqueDotExporter(estado.root).to_picture(filename + ".unique.ast.png")
@@ -98,11 +110,13 @@ class PLYParser(BaseParser):
                         f.write(RenderTree(estado.root, style=AsciiStyle()).by_attr())
                 except Exception:
                     pass
-                print(estado.error_handler.newError(ck, 'WAR-SYN-OUTPUT-FILE', file=filename + ".unique.ast.png"))
-            else:
+                if relatorio:
+                    print(estado.error_handler.newError(ck, 'WAR-SYN-OUTPUT-FILE', file=filename + ".unique.ast.png"))
+            elif relatorio:
                 print(estado.error_handler.newError(ck, 'WAR-SYN-OUTPUT-FILE'))
-            print(estado.error_handler.newError(ck, 'WAR-SYN-ANA-SUCCESS'))
-        else:
+            if relatorio:
+                print(estado.error_handler.newError(ck, 'WAR-SYN-ANA-SUCCESS'))
+        elif relatorio:
             print(estado.error_handler.newError(ck, "ERR-SYN-IRRECUPERAVEL"))
             print(estado.error_handler.newError(ck, 'WAR-SYN-NOT-GEN-SYNTAX-TREE'))
 
